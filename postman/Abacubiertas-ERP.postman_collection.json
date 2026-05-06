@@ -1,0 +1,1143 @@
+{
+	"info": {
+		"_postman_id": "a1b2c3d4-0001-4abc-9000-abacubiertaserp",
+		"name": "Abacubiertas ERP - Backend",
+		"description": "Colección para probar los endpoints del backend de Abacubiertas ERP (FastAPI + JWT).\n\n## Variables de la colección\n- `baseUrl`: URL base del API (por defecto `http://localhost:8000`).\n- `apiPrefix`: Prefijo del API (por defecto `/api/v1`).\n- `accessToken`: Se llena automáticamente tras Login / Refresh.\n- `refreshToken`: Se llena automáticamente tras Login / Refresh.\n- `userId`: ID de usuario para los endpoints de admin (úsalo en Get/Update/Delete user).\n- `productId`: ID del producto creado (se llena automáticamente tras crear un producto).\n\n## Flujo recomendado\n1. **Health check** para verificar que el servicio está arriba.\n2. **Register** un usuario admin (`role: admin`).\n3. **Login** con ese usuario → se guardan tokens automáticamente.\n4. Llama endpoints de admin (`List users`, `Get user`, `Update user`, `Deactivate user`).\n5. Cuando expire el access token, usa **Refresh** para renovarlo.\n6. Crea productos, registra movimientos y consulta el historial en la sección **Inventory**.\n\n> Las rutas se basan en el código actual del backend (`app/adapters/api/router.py`).",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Health",
+			"description": "Endpoints públicos para verificar el estado del servicio.",
+			"item": [
+				{
+					"name": "Health check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/health/health",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"health",
+								"health"
+							]
+						},
+						"description": "Devuelve el estado básico del servicio (`status`, `version`, `database`)."
+					},
+					"response": []
+				},
+				{
+					"name": "Health detail",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/health/health/detail",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"health",
+								"health",
+								"detail"
+							]
+						},
+						"description": "Health check extendido con un `message` adicional."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Authentication",
+			"description": "Endpoints de autenticación y gestión de usuarios. Los endpoints `/users` requieren rol `admin`.",
+			"item": [
+				{
+					"name": "Register",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 201 Created', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"try {",
+									"    const json = pm.response.json();",
+									"    if (json && json.id_usuario) {",
+									"        pm.collectionVariables.set('userId', json.id_usuario);",
+									"    }",
+									"} catch (e) {}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"admin@example.com\",\n    \"password\": \"admin1234\",\n    \"nombre\": \"Admin User\",\n    \"rol\": \"admin\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/register",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"register"
+							]
+						},
+						"description": "Registra un nuevo usuario.\n\n**Roles válidos**: `admin`, `ventas`, `compras`.\n\n**Validaciones**:\n- `email`: formato email válido.\n- `password`: mínimo 8 caracteres.\n- `nombre`: requerido.\n\nDevuelve 409 si el email ya existe.\n\n**Respuesta**: `{ id_usuario, email, nombre, rol, activo }`."
+					},
+					"response": []
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200 OK', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"try {",
+									"    const json = pm.response.json();",
+									"    if (json.access_token) {",
+									"        pm.collectionVariables.set('accessToken', json.access_token);",
+									"        console.log('accessToken guardado');",
+									"    }",
+									"    if (json.refresh_token) {",
+									"        pm.collectionVariables.set('refreshToken', json.refresh_token);",
+									"        console.log('refreshToken guardado');",
+									"    }",
+									"} catch (e) {",
+									"    console.log('No se pudo parsear la respuesta:', e);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"admin@example.com\",\n    \"password\": \"admin1234\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/login",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"login"
+							]
+						},
+						"description": "Autentica al usuario y devuelve `access_token` y `refresh_token`.\n\nEl test script guarda automáticamente ambos tokens en las variables de la colección."
+					},
+					"response": []
+				},
+				{
+					"name": "Refresh token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 200 OK', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"try {",
+									"    const json = pm.response.json();",
+									"    if (json.access_token) {",
+									"        pm.collectionVariables.set('accessToken', json.access_token);",
+									"    }",
+									"    if (json.refresh_token) {",
+									"        pm.collectionVariables.set('refreshToken', json.refresh_token);",
+									"    }",
+									"} catch (e) {}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"refresh_token\": \"{{refreshToken}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/refresh",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"refresh"
+							]
+						},
+						"description": "Genera un nuevo `access_token` (y `refresh_token`) usando el refresh token activo."
+					},
+					"response": []
+				},
+				{
+					"name": "List users (admin)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/users?skip=0&limit=100",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"users"
+							],
+							"query": [
+								{
+									"key": "skip",
+									"value": "0",
+									"description": "Cantidad de registros a omitir (paginación)."
+								},
+								{
+									"key": "limit",
+									"value": "100",
+									"description": "Cantidad máxima de registros a retornar."
+								}
+							]
+						},
+						"description": "Lista todos los usuarios. Requiere rol `admin`."
+					},
+					"response": []
+				},
+				{
+					"name": "Get user by ID (admin)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/users/{{userId}}",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"users",
+								"{{userId}}"
+							]
+						},
+						"description": "Obtiene un usuario por ID. Requiere rol `admin`. Usa la variable `userId` de la colección."
+					},
+					"response": []
+				},
+				{
+					"name": "Update user (admin)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"Admin Actualizado\",\n    \"rol\": \"admin\",\n    \"activo\": true\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/users/{{userId}}",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"users",
+								"{{userId}}"
+							]
+						},
+						"description": "Actualiza un usuario. Todos los campos son opcionales: `email`, `password` (>= 8 chars), `nombre`, `rol`, `activo`. Requiere rol `admin`.\n\n**Roles válidos**: `admin`, `ventas`, `compras`."
+					},
+					"response": []
+				},
+				{
+					"name": "Deactivate user (admin)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/users/{{userId}}",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"users",
+								"{{userId}}"
+							]
+						},
+						"description": "Desactiva (soft delete) un usuario. Devuelve 204 sin contenido. Requiere rol `admin`."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Inventory - Products",
+			"description": "CRUD de productos con gestión de stock, búsqueda, paginación y alertas de stock bajo.",
+			"item": [
+				{
+					"name": "Create Product - Cemento",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 201 Created', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"try {",
+									"    const json = pm.response.json();",
+									"    if (json && json.id_producto) {",
+									"        pm.collectionVariables.set('productId', json.id_producto);",
+									"        console.log('productId guardado:', json.id_producto);",
+									"    }",
+									"} catch (e) {}"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"Cemento Gris 50kg\",\n    \"descripcion\": \"Cemento Portland gris de 50 kilogramos\",\n    \"unidad_medida\": \"bulto\",\n    \"precio_unitario\": 25000.00,\n    \"stock_inicial\": 0,\n    \"stock_minimo\": 10\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/products",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"products"
+							]
+						},
+						"description": "Crea un producto de cemento con stock inicial 0 y stock mínimo 10.\n\n**Requiere rol**: admin o compras.\n\nDevuelve 409 si el nombre ya existe."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Product - Tejas",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"Teja Eternit 2.4m\",\n    \"descripcion\": \"Teja ondulada de fibrocemento 2.44m x 1.10m\",\n    \"unidad_medida\": \"unidad\",\n    \"precio_unitario\": 18500.00,\n    \"stock_inicial\": 50,\n    \"stock_minimo\": 20\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/products",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"products"
+							]
+						},
+						"description": "Crea un producto de tejas con stock inicial 50 (status: normal)."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Product - Clavos",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"Clavos 2 pulgadas\",\n    \"descripcion\": \"Clavos de acero de 2 pulgadas, caja x 500 unidades\",\n    \"unidad_medida\": \"caja\",\n    \"precio_unitario\": 8500.00,\n    \"stock_inicial\": 100,\n    \"stock_minimo\": 25\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/products",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"products"
+							]
+						},
+						"description": "Crea un producto de clavos con stock inicial 100 (status: normal)."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Product - Impermeabilizante",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"Impermeabilizante 5L\",\n    \"descripcion\": \"Sellador impermeabilizante para cubiertas, galón de 5 litros\",\n    \"unidad_medida\": \"galon\",\n    \"precio_unitario\": 45000.00,\n    \"stock_inicial\": 30,\n    \"stock_minimo\": 5\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/products",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"products"
+							]
+						},
+						"description": "Crea un producto de impermeabilizante con stock inicial 30 (status: normal)."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Product - Duplicate (should fail)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"Cemento Gris 50kg\",\n    \"descripcion\": \"Intento duplicado\",\n    \"unidad_medida\": \"bulto\",\n    \"precio_unitario\": 25000.00,\n    \"stock_inicial\": 0,\n    \"stock_minimo\": 10\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/products",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"products"
+							]
+						},
+						"description": "Intenta crear un producto con nombre duplicado. **Debe devolver 409 Conflict**."
+					},
+					"response": []
+				},
+				{
+					"name": "List Products",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/products?skip=0&limit=50",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"products"
+							],
+							"query": [
+								{
+									"key": "skip",
+									"value": "0",
+									"description": "Cantidad de registros a omitir (paginación)."
+								},
+								{
+									"key": "limit",
+									"value": "50",
+									"description": "Cantidad máxima de registros a retornar."
+								}
+							]
+						},
+						"description": "Lista todos los productos activos con paginación.\n\n**Respuesta**: `{ items: [...], total, skip, limit }`\n\nCada item incluye `status` (normal/low) y `low_stock` (boolean)."
+					},
+					"response": []
+				},
+				{
+					"name": "List Products - Search",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/products?search=Cemento&skip=0&limit=10",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"products"
+							],
+							"query": [
+								{
+									"key": "search",
+									"value": "Cemento",
+									"description": "Buscar productos por nombre (case-insensitive)."
+								},
+								{
+									"key": "skip",
+									"value": "0",
+									"description": "Paginación: offset."
+								},
+								{
+									"key": "limit",
+									"value": "10",
+									"description": "Paginación: límite."
+								}
+							]
+						},
+						"description": "Busca productos por nombre (case-insensitive, partial match)."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Product by ID",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/products/{{productId}}",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"products",
+								"{{productId}}"
+							]
+						},
+						"description": "Obtiene un producto por ID. Incluye `stock_actual`, `stock_minimo`, `status` y `low_stock`.\n\nUsa la variable `productId` guardada automáticamente tras crear un producto."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Product",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"stock_minimo\": 15,\n    \"precio_unitario\": 27000.00\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/products/{{productId}}",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"products",
+								"{{productId}}"
+							]
+						},
+						"description": "Actualiza campos de un producto sin afectar el historial de movimientos.\n\n**Campos actualizables**: `nombre`, `descripcion`, `unidad_medida`, `precio_unitario`, `stock_minimo`, `id_proveedor`."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Product",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/products/{{productId}}",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"products",
+								"{{productId}}"
+							]
+						},
+						"description": "Elimina un producto. Si tiene movimientos registrados, hace soft delete (activo=false). Si no tiene movimientos, hard delete.\n\n**Requiere rol**: admin o compras."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Inventory - Movements",
+			"description": "Registro de entradas, salidas y ajustes de inventario. Historial con filtros por producto y rango de fechas.",
+			"item": [
+				{
+					"name": "Register Entry",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 201 Created', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"try {",
+									"    const json = pm.response.json();",
+									"    if (json && json.tipo === 'entrada') {",
+									"        pm.test('Movement type is entrada', function () {",
+									"            pm.expect(json.tipo).to.eql('entrada');",
+									"        });",
+									"    }",
+									"} catch (e) {}"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"product_id\": {{productId}},\n    \"quantity\": 100,\n    \"reference\": \"OC-001\",\n    \"note\": \"Compra inicial proveedor XYZ\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/movements/entry",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"movements",
+								"entry"
+							]
+						},
+						"description": "Registra una entrada de inventario (IN). Aumenta el stock del producto.\n\n**Requiere rol**: admin o compras.\n\n**Validaciones**: cantidad > 0, producto debe existir y estar activo."
+					},
+					"response": []
+				},
+				{
+					"name": "Register Output",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 201 Created', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"try {",
+									"    const json = pm.response.json();",
+									"    if (json && json.tipo === 'salida') {",
+									"        pm.test('Movement type is salida', function () {",
+									"            pm.expect(json.tipo).to.eql('salida');",
+									"        });",
+									"    }",
+									"} catch (e) {}"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"product_id\": {{productId}},\n    \"quantity\": 25,\n    \"reference\": \"OV-001\",\n    \"note\": \"Despacho orden de venta\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/movements/output",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"movements",
+								"output"
+							]
+						},
+						"description": "Registra una salida de inventario (OUT). Disminuye el stock del producto.\n\n**Requiere rol**: admin o compras.\n\n**Validaciones**: cantidad > 0, stock suficiente (no permite stock negativo)."
+					},
+					"response": []
+				},
+				{
+					"name": "Register Output - Insufficient Stock (should fail)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status 409 Conflict', function () {",
+									"    pm.response.to.have.status(409);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"product_id\": {{productId}},\n    \"quantity\": 9999,\n    \"reference\": \"FAIL\",\n    \"note\": \"Intento con cantidad mayor al stock disponible\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/movements/output",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"movements",
+								"output"
+							]
+						},
+						"description": "Intenta registrar una salida con cantidad mayor al stock disponible.\n\n**Debe devolver 409 Conflict** con mensaje de stock insuficiente."
+					},
+					"response": []
+				},
+				{
+					"name": "Register Adjustment",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"product_id\": {{productId}},\n    \"quantity\": 80,\n    \"reference\": \"INV-COUNT\",\n    \"note\": \"Ajuste por inventario físico\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/movements/adjustment",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"movements",
+								"adjustment"
+							]
+						},
+						"description": "Registra un ajuste de stock. Establece el stock al valor indicado.\n\n**Requiere rol**: admin o compras."
+					},
+					"response": []
+				},
+				{
+					"name": "Movement History - All",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/movements?skip=0&limit=50",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"movements"
+							],
+							"query": [
+								{
+									"key": "skip",
+									"value": "0",
+									"description": "Paginación: offset."
+								},
+								{
+									"key": "limit",
+									"value": "50",
+									"description": "Paginación: límite."
+								}
+							]
+						},
+						"description": "Obtiene el historial completo de movimientos ordenados por fecha descendente.\n\n**Respuesta**: `{ items: [...], total, skip, limit }`"
+					},
+					"response": []
+				},
+				{
+					"name": "Movement History - By Product",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/movements?product_id={{productId}}&skip=0&limit=50",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"movements"
+							],
+							"query": [
+								{
+									"key": "product_id",
+									"value": "{{productId}}",
+									"description": "Filtrar movimientos por producto."
+								},
+								{
+									"key": "skip",
+									"value": "0",
+									"description": "Paginación: offset."
+								},
+								{
+									"key": "limit",
+									"value": "50",
+									"description": "Paginación: límite."
+								}
+							]
+						},
+						"description": "Obtiene el historial de movimientos filtrado por un producto específico."
+					},
+					"response": []
+				},
+				{
+					"name": "Movement History - By Date Range",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/movements?date_from=2026-01-01T00:00:00&date_to=2026-12-31T23:59:59&skip=0&limit=50",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"movements"
+							],
+							"query": [
+								{
+									"key": "date_from",
+									"value": "2026-01-01T00:00:00",
+									"description": "Fecha inicio (ISO 8601)."
+								},
+								{
+									"key": "date_to",
+									"value": "2026-12-31T23:59:59",
+									"description": "Fecha fin (ISO 8601)."
+								},
+								{
+									"key": "skip",
+									"value": "0",
+									"description": "Paginación: offset."
+								},
+								{
+									"key": "limit",
+									"value": "50",
+									"description": "Paginación: límite."
+								}
+							]
+						},
+						"description": "Obtiene el historial de movimientos filtrado por rango de fechas."
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8000",
+			"type": "string"
+		},
+		{
+			"key": "apiPrefix",
+			"value": "/api/v1",
+			"type": "string"
+		},
+		{
+			"key": "accessToken",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "refreshToken",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "userId",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "productId",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
