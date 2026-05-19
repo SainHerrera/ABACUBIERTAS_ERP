@@ -1,0 +1,143 @@
+MÓDULOS DEL ERP QUE SE DEBEN DESARROLLAR
+==========================================
+
+✅ MÓDULO DE AUTENTICACIÓN Y USUARIOS — COMPLETO
+Objetivo: Gestionar el acceso seguro al sistema y controlar permisos según el rol del usuario.
+Funciones principales:
+Login y logout
+Gestión de usuarios
+Recuperación de contraseña
+Roles y permisos
+Control de sesiones
+Auditoría básica de acciones
+
+Roles sugeridos:
+
+Administrador
+Ventas
+Bodega
+Compras
+Consulta
+
+✅ MÓDULO DE INVENTARIOS — CASI COMPLETO
+Objetivo: Controlar el stock de productos y materiales en tiempo real.
+Funciones principales:
+CRUD de productos/materiales
+Gestión de categorías
+Entradas de inventario
+Salidas de inventario
+Control de stock
+Historial de movimientos
+Alertas de bajo inventario
+Trazabilidad de movimientos
+Control de stock mínimo
+
+✅ MÓDULO DE CLIENTES (MINI CRM) — IMPLEMENTADO
+Objetivo: Centralizar la información de clientes y su historial comercial.
+Funciones principales:
+CRUD de clientes
+Información de contacto
+Historial de compras
+Historial de cotizaciones
+Seguimiento comercial
+Búsqueda y filtros
+
+✅ MÓDULO DE COTIZACIONES — IMPLEMENTADO
+Objetivo: Automatizar la creación y gestión de cotizaciones comerciales.
+Funciones principales:
+Crear cotizaciones
+Editar cotizaciones
+Asociar clientes
+Calcular precios automáticamente (subtotal/impuestos/total con descuentos)
+Agregar productos/materiales con descripción
+Generar número consecutivo automático
+Historial de cotizaciones
+Cambio de estado (borrador → enviada → aprobada/rechazada/vencida)
+Filtros por cliente y estado
+Endpoint específico: GET /clients/{id}/quotes
+Validación de transiciones de estado
+
+✅ MÓDULO DE VENTAS — IMPLEMENTADO
+Objetivo: Gestionar las ventas y conectar automáticamente con inventario.
+Funciones principales:
+Registrar ventas directas con validación de stock
+Convertir cotización aprobada → venta (POST /sales/convert-quote/{quote_id})
+Generar número de orden consecutivo automático
+Asociar cliente
+Descontar stock automáticamente (registra movimiento de salida)
+Restaurar stock al cancelar venta (registra movimiento de entrada)
+Historial de ventas con filtros por cliente y estado
+Cambio de estado (pendiente → en_proceso → entregada / cancelada)
+
+✅ MÓDULO DE COMPRAS — IMPLEMENTADO
+Objetivo: Gestionar adquisiciones y abastecimiento de materiales.
+Funciones principales:
+Registrar órdenes de compra
+Asociar proveedores
+Entrada automática a inventario al recibir mercancía (registra movimiento de entrada)
+Actualización automática de stock (vía ProductRepository.update_stock)
+Estado de compras (borrador → enviada → recibida_parcial/recibida / cancelada)
+Historial de compras con filtros
+Número de orden consecutivo automático
+Recepción parcial o total
+Validación de estados para edición/cancelación
+
+✅ MÓDULO DE PROVEEDORES — IMPLEMENTADO
+Objetivo: Gestionar información y relación con proveedores.
+Funciones principales:
+CRUD proveedores
+Información de contacto
+Historial de compras
+Productos suministrados
+Estado de proveedor
+
+✅ MÓDULO ADMINISTRATIVO — IMPLEMENTADO
+Objetivo: Configurar parámetros generales del sistema ERP.
+Funciones principales:
+Configuración de empresa (GET/PUT /config/company)
+Configuración de impuestos, categorías y unidades de medida (CRUD /config/settings con secciones)
+Parámetros generales del sistema
+CRUD completo de configuraciones dinámicas
+Secciones: general, categoria, impuesto, unidad_medida
+
+✅ MÓDULO DE REPORTES Y DASHBOARD — IMPLEMENTADO
+Objetivo: Mostrar métricas e indicadores para toma de decisiones.
+Funciones principales:
+Reportes de inventario (productos activos con status normal/low)
+Reportes de ventas mensuales (agregación por mes)
+Reportes de compras mensuales (agregación por mes)
+Productos con bajo stock (stock_actual <= stock_minimo)
+Dashboard administrativo (ventas mes, compras mes, stock crítico, cotizaciones pendientes, órdenes pendientes)
+
+✅ MÓDULO DE AUDITORÍA Y TRAZABILIDAD — IMPLEMENTADO
+Objetivo: Registrar acciones importantes realizadas en el sistema.
+Funciones principales:
+Registro de acciones por usuario con contexto completo (quién, qué, cuándo, IP)
+Captura de valores anteriores y nuevos en operaciones críticas
+Consulta de logs con filtros por entidad, acción, usuario, entidad_id
+Consulta de historial por entidad específica
+Acceso restringido solo a administradores
+Tipos de acción: create, update, delete, login, approve, reject, cancel, receive, convert
+Entidades auditables: producto, cliente, proveedor, cotizacion, venta, compra, config, usuario, empresa
+
+✅ MÓDULO DE DOCUMENTACIÓN Y EXPORTACIÓN — IMPLEMENTADO
+Objetivo: Generar documentos y exportar información.
+Funciones principales:
+Exportar CSV (todas las entidades del sistema)
+Exportar Excel (.xlsx) con formato profesional (requiere openpyxl)
+Generar reportes HTML imprimibles con tabla estilizada
+Generar comprobantes HTML imprimibles tipo factura/receipt (cotizaciones, ventas, compras)
+Soporte para entidades: producto, cliente, proveedor, cotizacion, venta, compra, movimiento
+Comprobantes incluyen datos de empresa desde configuración del sistema
+Endpoints: GET /export/{entidad}/csv|excel|html, GET /export/comprobante/{entidad}/{id}
+
+✅ MÓDULO DE NOTIFICACIONES — IMPLEMENTADO
+Objetivo: Informar eventos importantes del sistema en tiempo real vía WebSocket.
+Funciones principales:
+Alertas de stock bajo (background checker cada 5 min)
+Notificaciones de compras pendientes (+7 días en estado enviada)
+Avisos de cotizaciones vencidas
+Conexión WebSocket en /ws/notificaciones (autenticación vía token JWT)
+CRUD completo de notificaciones (listar, contar no leídas, marcar leídas, eliminar)
+Diferenciación por usuario y por rol
+Difusión en tiempo real vía WebSocketManager

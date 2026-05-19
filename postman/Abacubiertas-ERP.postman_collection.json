@@ -2,7 +2,7 @@
 	"info": {
 		"_postman_id": "a1b2c3d4-0001-4abc-9000-abacubiertaserp",
 		"name": "Abacubiertas ERP - Backend",
-		"description": "Colección para probar los endpoints del backend de Abacubiertas ERP (FastAPI + JWT).\n\n## Variables de la colección\n- `baseUrl`: URL base del API (por defecto `http://localhost:8000`).\n- `apiPrefix`: Prefijo del API (por defecto `/api/v1`).\n- `accessToken`: Se llena automáticamente tras Login / Refresh.\n- `refreshToken`: Se llena automáticamente tras Login / Refresh.\n- `userId`: ID de usuario para los endpoints de admin (úsalo en Get/Update/Delete user).\n- `productId`: ID del producto creado (se llena automáticamente tras crear un producto).\n\n## Flujo recomendado\n1. **Health check** para verificar que el servicio está arriba.\n2. **Register** un usuario admin (`role: admin`).\n3. **Login** con ese usuario → se guardan tokens automáticamente.\n4. Llama endpoints de admin (`List users`, `Get user`, `Update user`, `Deactivate user`).\n5. Cuando expire el access token, usa **Refresh** para renovarlo.\n6. Crea productos, registra movimientos y consulta el historial en la sección **Inventory**.\n\n> Las rutas se basan en el código actual del backend (`app/adapters/api/router.py`).",
+		"description": "Colección para probar los endpoints del backend de Abacubiertas ERP (FastAPI + JWT).\n\n## Variables de la colección\n- `baseUrl`: URL base del API (por defecto `http://localhost:8000`).\n- `apiPrefix`: Prefijo del API (por defecto `/api/v1`).\n- `accessToken`: Se llena automáticamente tras Login / Refresh.\n- `refreshToken`: Se llena automáticamente tras Login / Refresh.\n- `userId`: ID de usuario para los endpoints de admin (úsalo en Get/Update/Delete user).\n- `productId`: ID del producto creado (se llena automáticamente tras crear un producto).\n- `clientId`: ID del cliente para los endpoints de clientes.\n- `providerId`: ID del proveedor para los endpoints de proveedores.\n\n## Flujo recomendado\n1. **Health check** para verificar que el servicio está arriba.\n2. **Register** un usuario admin (`role: admin`).\n3. **Login** con ese usuario → se guardan tokens automáticamente.\n4. Llama endpoints de admin (`List users`, `Get user`, `Update user`, `Deactivate user`).\n5. Cuando expire el access token, usa **Refresh** para renovarlo.\n6. Crea productos, registra movimientos y consulta el historial en la sección **Inventory**.\n7. Gestiona clientes en la sección **Clients** (CRUD completo).\n8. Gestiona proveedores en la sección **Providers** (CRUD completo).\n9. Crea y gestiona cotizaciones en la sección **Quotes** (con cálculo automático de totales y cambio de estado).\n10. Gestiona ventas en la sección **Sales** (con descuento automático de stock).\n11. Gestiona compras en la sección **Purchases** (con entrada automática a inventario).\n12. Consulta reportes y dashboard en la sección **Reports**.\n13. Administra configuración del sistema en la sección **Administrative**.\n14. Consulta registros de auditoría en la sección **Audit**.\n15. Exporta datos y genera comprobantes en la sección **Export**.\n16. Conéctate a WebSocket y gestiona notificaciones en la sección **Notifications**.\n\n> Las rutas se basan en el código actual del backend (`app/adapters/api/router.py`).",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"item": [
@@ -1086,6 +1086,1727 @@
 					"response": []
 				}
 			]
+		},
+		{
+			"name": "Providers",
+			"description": "Endpoints para gestionar proveedores.",
+			"item": [
+				{
+					"name": "Create Provider",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre_empresa\": \"Distribuidora ABC S.A.S.\",\n  \"nit\": \"800123456-7\",\n  \"contacto\": \"Carlos López\",\n  \"telefono\": \"3151234567\",\n  \"email\": \"carlos@distribuidoraabc.com\",\n  \"direccion\": \"Carrera 50 #20-30\",\n  \"ciudad\": \"Bogotá\",\n  \"categoria_material\": \"materia_prima\",\n  \"condiciones_pago\": \"30 días\",\n  \"observaciones\": \"Proveedor principal\"\n}",
+							"description": "Campos:\n- `nombre_empresa`: obligatorio, máx 200 chars\n- `nit`: obligatorio, único, máx 30 chars\n- `contacto`: opcional\n- `telefono`: opcional\n- `email`: opcional, válido\n- `direccion`: opcional\n- `ciudad`: opcional\n- `categoria_material`: general | materia_prima | empaques | herramientas | servicios | otros\n- `condiciones_pago`: opcional\n- `observaciones`: opcional"
+						},
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/providers",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"providers"
+							]
+						},
+						"description": "Crea un nuevo proveedor. Requiere autenticación."
+					},
+					"response": []
+				},
+				{
+					"name": "List Providers",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/providers?skip=0&limit=50",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"providers"
+							],
+							"query": [
+								{
+									"key": "skip",
+									"value": "0",
+									"description": "Paginación: offset."
+								},
+								{
+									"key": "limit",
+									"value": "50",
+									"description": "Paginación: límite."
+								},
+								{
+									"key": "search",
+									"value": "",
+									"disabled": true,
+									"description": "Búsqueda parcial por nombre_empresa, nit, contacto, email o ciudad."
+								},
+								{
+									"key": "estado",
+									"value": "",
+									"disabled": true,
+									"description": "Filtrar por estado: activo | inactivo | pendiente | evaluacion | preferente"
+								},
+								{
+									"key": "categoria",
+									"value": "",
+									"disabled": true,
+									"description": "Filtrar por categoría: general | materia_prima | empaques | herramientas | servicios | otros"
+								}
+							]
+						},
+						"description": "Lista proveedores con paginación, búsqueda y filtros. Requiere autenticación."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Provider by ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/providers/{{providerId}}",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"providers",
+								"{{providerId}}"
+							]
+						},
+						"description": "Obtiene un proveedor por su ID. Requiere autenticación."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Provider",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"telefono\": \"3168889999\",\n  \"ciudad\": \"Medellín\",\n  \"estado\": \"preferente\"\n}",
+							"description": "Todos los campos son opcionales. Solo se actualizan los enviados."
+						},
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/providers/{{providerId}}",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"providers",
+								"{{providerId}}"
+							]
+						},
+						"description": "Actualiza un proveedor existente. Requiere autenticación."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Provider",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/providers/{{providerId}}",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"providers",
+								"{{providerId}}"
+							]
+						},
+						"description": "Soft delete (desactiva el proveedor). Solo admin."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Clients",
+			"description": "Endpoints para gestionar clientes (Mini CRM).",
+			"item": [
+				{
+					"name": "Create Client",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"tipo_cliente\": \"empresa\",\n  \"nombre_razon_social\": \"Abacubiertas S.A.\",\n  \"nit_cc\": \"900123456-7\",\n  \"nombre_contacto\": \"Juan Pérez\",\n  \"telefono\": \"3001234567\",\n  \"email\": \"contacto@abacubiertas.com\",\n  \"direccion\": \"Calle 123 #45-67\",\n  \"ciudad\": \"Bogotá\",\n  \"observaciones\": \"Cliente frecuente\"\n}",
+							"description": "Campos:\n- `tipo_cliente`: empresa | persona_natural\n- `nombre_razon_social`: obligatorio, máx 200 chars\n- `nit_cc`: obligatorio, único, máx 30 chars\n- `nombre_contacto`: opcional\n- `telefono`: opcional\n- `email`: opcional, válido\n- `direccion`: opcional\n- `ciudad`: opcional\n- `observaciones`: opcional"
+						},
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/clients",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"clients"
+							]
+						},
+						"description": "Crea un nuevo cliente. Requiere autenticación."
+					},
+					"response": []
+				},
+				{
+					"name": "List Clients",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/clients?skip=0&limit=50",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"clients"
+							],
+							"query": [
+								{
+									"key": "skip",
+									"value": "0",
+									"description": "Paginación: offset."
+								},
+								{
+									"key": "limit",
+									"value": "50",
+									"description": "Paginación: límite."
+								},
+								{
+									"key": "search",
+									"value": "",
+									"disabled": true,
+									"description": "Búsqueda parcial por nombre_razon_social, nit_cc, nombre_contacto, email o ciudad."
+								},
+								{
+									"key": "estado",
+									"value": "",
+									"disabled": true,
+									"description": "Filtrar por estado: activo | inactivo | prospecto | frecuente | corporativo"
+								},
+								{
+									"key": "tipo",
+									"value": "",
+									"disabled": true,
+									"description": "Filtrar por tipo: empresa | persona_natural"
+								}
+							]
+						},
+						"description": "Lista clientes con paginación, búsqueda y filtros. Requiere autenticación."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Client by ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/clients/{{clientId}}",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"clients",
+								"{{clientId}}"
+							]
+						},
+						"description": "Obtiene un cliente por su ID. Requiere autenticación."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Client",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"telefono\": \"3118889999\",\n  \"ciudad\": \"Medellín\",\n  \"estado\": \"frecuente\"\n}",
+							"description": "Todos los campos son opcionales. Solo se actualizan los enviados."
+						},
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/clients/{{clientId}}",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"clients",
+								"{{clientId}}"
+							]
+						},
+						"description": "Actualiza un cliente existente. Requiere autenticación."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Client",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/clients/{{clientId}}",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"clients",
+								"{{clientId}}"
+							]
+						},
+						"description": "Soft delete (desactiva el cliente). Solo admin."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Quotes",
+			"description": "Endpoints para gestionar cotizaciones comerciales.",
+			"item": [
+				{
+					"name": "Create Quote",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id_cliente\": {{clientId}},\n  \"fecha_vencimiento\": \"2026-06-18T00:00:00\",\n  \"descuento\": 10.00,\n  \"observaciones\": \"Cotización para proyecto de cubierta\",\n  \"detalles\": [\n    {\n      \"id_producto\": 1,\n      \"descripcion\": \"Teja Eternit 2.4m\",\n      \"cantidad\": 50,\n      \"precio_unitario\": 18500.00,\n      \"descuento\": 5.00\n    },\n    {\n      \"id_producto\": 2,\n      \"descripcion\": \"Clavos 2 pulgadas\",\n      \"cantidad\": 10,\n      \"precio_unitario\": 8500.00,\n      \"descuento\": 0\n    }\n  ]\n}",
+							"description": "Crea una cotización con detalles.\n- `id_cliente`: obligatorio\n- `detalles`: mínimo 1 ítem\n- `descuento`: descuento global porcentual\n- `fecha_vencimiento`: opcional (default 30 días)"
+						},
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/quotes",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"quotes"
+							]
+						},
+						"description": "Crea una nueva cotización con cálculo automático del costo total. Requiere autenticación."
+					},
+					"response": []
+				},
+				{
+					"name": "List Quotes",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/quotes?skip=0&limit=50",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"quotes"
+							],
+							"query": [
+								{
+									"key": "skip",
+									"value": "0",
+									"description": "Paginación: offset."
+								},
+								{
+									"key": "limit",
+									"value": "50",
+									"description": "Paginación: límite."
+								},
+								{
+									"key": "id_cliente",
+									"value": "",
+									"disabled": true,
+									"description": "Filtrar por cliente."
+								},
+								{
+									"key": "estado",
+									"value": "",
+									"disabled": true,
+									"description": "Filtrar por estado: borrador | enviada | aprobada | rechazada | vencida"
+								}
+							]
+						},
+						"description": "Lista cotizaciones con paginación y filtros. Requiere autenticación."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Quote by ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/quotes/{{quoteId}}",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"quotes",
+								"{{quoteId}}"
+							]
+						},
+						"description": "Obtiene una cotización por su ID, incluyendo detalles. Requiere autenticación."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Quote",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"observaciones\": \"Cotización actualizada\",\n  \"detalles\": [\n    {\n      \"id_producto\": 1,\n      \"descripcion\": \"Teja Eternit 2.4m\",\n      \"cantidad\": 60,\n      \"precio_unitario\": 18500.00,\n      \"descuento\": 0\n    }\n  ]\n}",
+							"description": "Solo se puede modificar cotizaciones en estado 'borrador'."
+						},
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/quotes/{{quoteId}}",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"quotes",
+								"{{quoteId}}"
+							]
+						},
+						"description": "Actualiza una cotización. Todos los campos opcionales. Solo cotizaciones en estado `borrador` pueden editarse. Requiere autenticación."
+					},
+					"response": []
+				},
+				{
+					"name": "Change Quote Status",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"estado\": \"enviada\"\n}",
+							"description": "Transiciones válidas:\n- borrador → enviada\n- enviada → aprobada | rechazada\n- aprobada → (ninguna)\n- rechazada | vencida → (ninguna)"
+						},
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/quotes/{{quoteId}}/status",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"quotes",
+								"{{quoteId}}",
+								"status"
+							]
+						},
+						"description": "Cambia el estado de una cotización validando transiciones permitidas. Requiere autenticación."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Quotes by Client",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/clients/{{clientId}}/quotes",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"clients",
+								"{{clientId}}",
+								"quotes"
+							]
+						},
+						"description": "Obtiene todas las cotizaciones de un cliente específico. Requiere autenticación."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Quote",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/quotes/{{quoteId}}",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"quotes",
+								"{{quoteId}}"
+							]
+						},
+						"description": "Elimina una cotización (hard delete). No se permite eliminar cotizaciones aprobadas. Requiere autenticación."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Sales",
+			"description": "Endpoints para gestionar órdenes de venta.",
+			"item": [
+				{
+					"name": "Create Sale",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id_cliente\": {{clientId}},\n  \"observaciones\": \"Venta directa\",\n  \"detalles\": [\n    {\n      \"id_producto\": 1,\n      \"descripcion\": \"Teja Eternit 2.4m\",\n      \"cantidad\": 2,\n      \"precio_unitario\": 18500.00,\n      \"descuento\": 0\n    }\n  ]\n}",
+							"description": "Crea una venta directa con descuento automático de stock."
+						},
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/sales",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"sales"
+							]
+						},
+						"description": "Crea una nueva venta. Valida stock disponible y descuenta automáticamente. Requiere autenticación."
+					},
+					"response": []
+				},
+				{
+					"name": "Convert Quote to Sale",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"observaciones\": \"Convertida desde cotización\"\n}",
+							"description": "Convierte una cotización aprobada en venta."
+						},
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/sales/convert-quote/{{quoteId}}",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"sales",
+								"convert-quote",
+								"{{quoteId}}"
+							]
+						},
+						"description": "Convierte una cotización aprobada en una orden de venta. Requiere que la cotización esté en estado 'aprobada'. Descuta stock automáticamente."
+					},
+					"response": []
+				},
+				{
+					"name": "List Sales",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/sales?skip=0&limit=50",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"sales"
+							],
+							"query": [
+								{
+									"key": "skip",
+									"value": "0",
+									"description": "Paginación: offset."
+								},
+								{
+									"key": "limit",
+									"value": "50",
+									"description": "Paginación: límite."
+								},
+								{
+									"key": "id_cliente",
+									"value": "",
+									"disabled": true,
+									"description": "Filtrar por cliente."
+								},
+								{
+									"key": "estado",
+									"value": "",
+									"disabled": true,
+									"description": "Filtrar por estado: pendiente | en_proceso | entregada | cancelada"
+								}
+							]
+						},
+						"description": "Lista órdenes de venta con paginación y filtros. Requiere autenticación."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Sale by ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/sales/{{saleId}}",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"sales",
+								"{{saleId}}"
+							]
+						},
+						"description": "Obtiene una orden de venta por su ID, incluyendo detalles. Requiere autenticación."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Sale",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"observaciones\": \"Venta actualizada\",\n  \"estado\": \"entregada\"\n}",
+							"description": "Actualiza observaciones y/o estado de la venta."
+						},
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/sales/{{saleId}}",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"sales",
+								"{{saleId}}"
+							]
+						},
+						"description": "Actualiza una orden de venta. No se puede actualizar ventas canceladas. Requiere autenticación."
+					},
+					"response": []
+				},
+				{
+					"name": "Cancel Sale",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/sales/{{saleId}}",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"sales",
+								"{{saleId}}"
+							]
+						},
+						"description": "Cancela una orden de venta y restaura el stock automáticamente. Requiere autenticación."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Purchases",
+			"description": "Endpoints para gestionar órdenes de compra.",
+			"item": [
+				{
+					"name": "Create Purchase Order",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id_proveedor\": {{providerId}},\n  \"observaciones\": \"Compra de materiales\",\n  \"detalles\": [\n    {\n      \"id_producto\": 1,\n      \"descripcion\": \"Cemento Gris 50kg\",\n      \"cantidad\": 20,\n      \"costo_unitario\": 22000.00,\n      \"descuento\": 0\n    }\n  ]\n}",
+							"description": "Crea una orden de compra en estado borrador."
+						},
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/purchases",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"purchases"
+							]
+						},
+						"description": "Crea una nueva orden de compra. Requiere autenticación."
+					},
+					"response": []
+				},
+				{
+					"name": "List Purchase Orders",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/purchases?skip=0&limit=50",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"purchases"
+							],
+							"query": [
+								{
+									"key": "skip",
+									"value": "0",
+									"description": "Paginación: offset."
+								},
+								{
+									"key": "limit",
+									"value": "50",
+									"description": "Paginación: límite."
+								},
+								{
+									"key": "id_proveedor",
+									"value": "",
+									"disabled": true,
+									"description": "Filtrar por proveedor."
+								},
+								{
+									"key": "estado",
+									"value": "",
+									"disabled": true,
+									"description": "Filtrar por estado: borrador | enviada | recibida_parcial | recibida | cancelada"
+								}
+							]
+						},
+						"description": "Lista órdenes de compra con paginación y filtros. Requiere autenticación."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Purchase Order by ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/purchases/{{purchaseId}}",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"purchases",
+								"{{purchaseId}}"
+							]
+						},
+						"description": "Obtiene una orden de compra por su ID, incluyendo detalles. Requiere autenticación."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Purchase Order",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"observaciones\": \"Orden actualizada\",\n  \"estado\": \"enviada\"\n}",
+							"description": "Solo se puede modificar órdenes en estado borrador o enviada."
+						},
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/purchases/{{purchaseId}}",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"purchases",
+								"{{purchaseId}}"
+							]
+						},
+						"description": "Actualiza una orden de compra. Todos los campos opcionales. Solo órdenes en estado borrador o enviada pueden editarse. Requiere autenticación."
+					},
+					"response": []
+				},
+				{
+					"name": "Receive Purchase Order",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"parcial\": false\n}",
+							"description": "parcial: true = recibida_parcial, false = recibida (total)"
+						},
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/purchases/{{purchaseId}}/receive",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"purchases",
+								"{{purchaseId}}",
+								"receive"
+							]
+						},
+						"description": "Recibe la mercancía de una orden de compra. Registra entrada automática a inventario y actualiza stock. Requiere autenticación."
+					},
+					"response": []
+				},
+				{
+					"name": "Cancel Purchase Order",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/purchases/{{purchaseId}}",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"purchases",
+								"{{purchaseId}}"
+							]
+						},
+						"description": "Cancela una orden de compra. No se puede cancelar órdenes recibidas. Requiere autenticación."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Reports",
+			"description": "Endpoints para reportes y dashboard.",
+			"item": [
+				{
+					"name": "Inventory Report",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/reports/inventory",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"reports",
+								"inventory"
+							]
+						},
+						"description": "Reporte completo de inventario: todos los productos activos con status normal/low."
+					},
+					"response": []
+				},
+				{
+					"name": "Low Stock Report",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/reports/low-stock",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"reports",
+								"low-stock"
+							]
+						},
+						"description": "Productos con stock crítico (stock_actual <= stock_minimo)."
+					},
+					"response": []
+				},
+				{
+					"name": "Sales Report",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/reports/sales?year=2026",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"reports",
+								"sales"
+							],
+							"query": [
+								{
+									"key": "year",
+									"value": "2026",
+									"description": "Año para filtrar (opcional, default año actual)."
+								}
+							]
+						},
+						"description": "Ventas agregadas por mes para el año indicado. Excluye ventas canceladas."
+					},
+					"response": []
+				},
+				{
+					"name": "Purchases Report",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/reports/purchases?year=2026",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"reports",
+								"purchases"
+							],
+							"query": [
+								{
+									"key": "year",
+									"value": "2026",
+									"description": "Año para filtrar (opcional, default año actual)."
+								}
+							]
+						},
+						"description": "Compras agregadas por mes para el año indicado. Excluye canceladas y borrador."
+					},
+					"response": []
+				},
+				{
+					"name": "Dashboard",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/dashboard",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"dashboard"
+							]
+						},
+						"description": "Métricas globales del dashboard: ventas mes, compras mes, stock crítico, cotizaciones pendientes, órdenes pendientes."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Administrative",
+			"description": "Endpoints para configuración del ERP.",
+			"item": [
+				{
+					"name": "Get Company",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/config/company",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"config",
+								"company"
+							]
+						},
+						"description": "Obtiene la configuración de la empresa."
+					},
+					"response": []
+				},
+				{
+					"name": "Upsert Company",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Abacubiertas S.A.S.\",\n  \"nit\": \"900123456-7\",\n  \"direccion\": \"Calle 123 #45-67\",\n  \"telefono\": \"3001234567\",\n  \"email\": \"info@abacubiertas.com\",\n  \"regimen\": \"comun\"\n}",
+							"description": "Crea o actualiza información de la empresa (solo admin)."
+						},
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/config/company",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"config",
+								"company"
+							]
+						},
+						"description": "Crea o actualiza la información de la empresa. Requiere rol admin."
+					},
+					"response": []
+				},
+				{
+					"name": "List Settings",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/config/settings?skip=0&limit=50",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"config",
+								"settings"
+							],
+							"query": [
+								{
+									"key": "skip",
+									"value": "0",
+									"description": "Paginación: offset."
+								},
+								{
+									"key": "limit",
+									"value": "50",
+									"description": "Paginación: límite."
+								},
+								{
+									"key": "seccion",
+									"value": "",
+									"disabled": true,
+									"description": "Filtrar por sección: general | categoria | impuesto | unidad_medida"
+								}
+							]
+						},
+						"description": "Lista configuraciones del sistema con paginación y filtro por sección."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Setting",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"seccion\": \"impuesto\",\n  \"clave\": \"iva\",\n  \"valor\": \"19.00\",\n  \"descripcion\": \"Impuesto al Valor Agregado\"\n}",
+							"description": "Secciones válidas: general, categoria, impuesto, unidad_medida."
+						},
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/config/settings",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"config",
+								"settings"
+							]
+						},
+						"description": "Crea una nueva configuración. Requiere rol admin. Secciones válidas: general, categoria, impuesto, unidad_medida."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Setting by ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/config/settings/1",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"config",
+								"settings",
+								"1"
+							]
+						},
+						"description": "Obtiene una configuración por ID."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Setting",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"valor\": \"5.00\",\n  \"descripcion\": \"IVA reducido\"\n}",
+							"description": "Todos los campos son opcionales."
+						},
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/config/settings/1",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"config",
+								"settings",
+								"1"
+							]
+						},
+						"description": "Actualiza una configuración. Requiere rol admin."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Setting",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/config/settings/1",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"config",
+								"settings",
+								"1"
+							]
+						},
+						"description": "Elimina una configuración. Requiere rol admin."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Audit",
+			"description": "Endpoints para auditoría y trazabilidad del sistema.",
+			"item": [
+				{
+					"name": "List Audit Logs",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/audit/logs?skip=0&limit=50",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"audit",
+								"logs"
+							],
+							"query": [
+								{
+									"key": "skip",
+									"value": "0",
+									"description": "Paginación: offset."
+								},
+								{
+									"key": "limit",
+									"value": "50",
+									"description": "Paginación: límite."
+								},
+								{
+									"key": "entidad",
+									"value": "",
+									"disabled": true,
+									"description": "Filtrar por entidad: producto | cliente | proveedor | cotizacion | venta | compra | config | usuario | empresa"
+								},
+								{
+									"key": "accion",
+									"value": "",
+									"disabled": true,
+									"description": "Filtrar por acción: create | update | delete | login | approve | reject | cancel | receive | convert"
+								},
+								{
+									"key": "id_usuario",
+									"value": "",
+									"disabled": true,
+									"description": "Filtrar por ID de usuario."
+								},
+								{
+									"key": "id_entidad",
+									"value": "",
+									"disabled": true,
+									"description": "Filtrar por ID de entidad afectada."
+								}
+							]
+						},
+						"description": "Lista registros de auditoría con filtros y paginación. Solo admin."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Audit Log by ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/audit/logs/1",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"audit",
+								"logs",
+								"1"
+							]
+						},
+						"description": "Obtiene un registro de auditoría por ID. Solo admin."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Entity Audit Logs",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{accessToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/audit/logs/entity/producto/1",
+							"host": [
+								"{{baseUrl}}{{apiPrefix}}"
+							],
+							"path": [
+								"audit",
+								"logs",
+								"entity",
+								"producto",
+								"1"
+							]
+						},
+						"description": "Obtiene el historial completo de auditoría para una entidad específica. Solo admin."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Export",
+			"description": "Endpoints para exportar datos y generar comprobantes.",
+			"item": [
+				{
+					"name": "Export Productos CSV",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{accessToken}}"}],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/export/producto/csv?limit=100",
+							"host": ["{{baseUrl}}{{apiPrefix}}"],
+							"path": ["export", "producto", "csv"],
+							"query": [{"key": "limit","value": "100"},{"key": "skip","value": "0"}]
+						},
+						"description": "Exporta productos a CSV."
+					},
+					"response": []
+				},
+				{
+					"name": "Export Productos Excel",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{accessToken}}"}],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/export/producto/excel",
+							"host": ["{{baseUrl}}{{apiPrefix}}"],
+							"path": ["export", "producto", "excel"]
+						},
+						"description": "Exporta productos a Excel (.xlsx). Requiere openpyxl."
+					},
+					"response": []
+				},
+				{
+					"name": "Export Productos HTML",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{accessToken}}"}],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/export/producto/html?limit=20",
+							"host": ["{{baseUrl}}{{apiPrefix}}"],
+							"path": ["export", "producto", "html"],
+							"query": [{"key": "limit","value": "20"}]
+						},
+						"description": "Genera reporte HTML imprimible de productos."
+					},
+					"response": []
+				},
+				{
+					"name": "Export Clientes CSV",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{accessToken}}"}],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/export/cliente/csv",
+							"host": ["{{baseUrl}}{{apiPrefix}}"],
+							"path": ["export", "cliente", "csv"]
+						},
+						"description": "Exporta clientes a CSV."
+					},
+					"response": []
+				},
+				{
+					"name": "Export Proveedores CSV",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{accessToken}}"}],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/export/proveedor/csv",
+							"host": ["{{baseUrl}}{{apiPrefix}}"],
+							"path": ["export", "proveedor", "csv"]
+						},
+						"description": "Exporta proveedores a CSV."
+					},
+					"response": []
+				},
+				{
+					"name": "Export Cotizaciones CSV",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{accessToken}}"}],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/export/cotizacion/csv",
+							"host": ["{{baseUrl}}{{apiPrefix}}"],
+							"path": ["export", "cotizacion", "csv"]
+						},
+						"description": "Exporta cotizaciones a CSV."
+					},
+					"response": []
+				},
+				{
+					"name": "Export Ventas CSV",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{accessToken}}"}],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/export/venta/csv",
+							"host": ["{{baseUrl}}{{apiPrefix}}"],
+							"path": ["export", "venta", "csv"]
+						},
+						"description": "Exporta ventas a CSV."
+					},
+					"response": []
+				},
+				{
+					"name": "Export Compras CSV",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{accessToken}}"}],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/export/compra/csv",
+							"host": ["{{baseUrl}}{{apiPrefix}}"],
+							"path": ["export", "compra", "csv"]
+						},
+						"description": "Exporta compras a CSV."
+					},
+					"response": []
+				},
+				{
+					"name": "Export Movimientos CSV",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{accessToken}}"}],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/export/movimiento/csv",
+							"host": ["{{baseUrl}}{{apiPrefix}}"],
+							"path": ["export", "movimiento", "csv"]
+						},
+						"description": "Exporta movimientos de inventario a CSV."
+					},
+					"response": []
+				},
+				{
+					"name": "Comprobante Cotización",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{accessToken}}"}],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/export/comprobante/cotizacion/1",
+							"host": ["{{baseUrl}}{{apiPrefix}}"],
+							"path": ["export", "comprobante", "cotizacion", "1"]
+						},
+						"description": "Genera comprobante HTML imprimible de una cotización."
+					},
+					"response": []
+				},
+				{
+					"name": "Comprobante Venta",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{accessToken}}"}],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/export/comprobante/venta/1",
+							"host": ["{{baseUrl}}{{apiPrefix}}"],
+							"path": ["export", "comprobante", "venta", "1"]
+						},
+						"description": "Genera comprobante HTML imprimible de una venta."
+					},
+					"response": []
+				},
+				{
+					"name": "Comprobante Compra",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer {{accessToken}}"}],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/export/comprobante/compra/1",
+							"host": ["{{baseUrl}}{{apiPrefix}}"],
+							"path": ["export", "comprobante", "compra", "1"]
+						},
+						"description": "Genera comprobante HTML imprimible de una compra."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Notifications",
+			"description": "Notificaciones en tiempo real vía WebSocket + REST.",
+			"item": [
+				{
+					"name": "WebSocket Notificaciones",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "ws://localhost:8000/api/v1/ws/notificaciones?token={{accessToken}}",
+							"host": ["ws://localhost:8000"],
+							"path": ["api", "v1", "ws", "notificaciones"],
+							"query": [{"key":"token","value":"{{accessToken}}"}]
+						},
+						"description": "Conéctate vía WebSocket con el token JWT como query param para recibir notificaciones en tiempo real."
+					},
+					"response": []
+				},
+				{
+					"name": "List Notifications",
+					"request": {
+						"method": "GET",
+						"header": [{"key":"Authorization","value":"Bearer {{accessToken}}"}],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/notificaciones?skip=0&limit=50",
+							"host": ["{{baseUrl}}{{apiPrefix}}"],
+							"path": ["notificaciones"],
+							"query": [
+								{"key":"skip","value":"0"},
+								{"key":"limit","value":"50"},
+								{"key":"tipo","value":"","disabled":true,"description":"Filtrar por tipo: stock_bajo | compra_pendiente | cotizacion_vencida | alerta_admin | info"},
+								{"key":"leida","value":"","disabled":true,"description":"Filtrar por estado de lectura: true | false"}
+							]
+						},
+						"description": "Lista notificaciones del usuario autenticado."
+					},
+					"response": []
+				},
+				{
+					"name": "Count Unread",
+					"request": {
+						"method": "GET",
+						"header": [{"key":"Authorization","value":"Bearer {{accessToken}}"}],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/notificaciones/no-leidas",
+							"host": ["{{baseUrl}}{{apiPrefix}}"],
+							"path": ["notificaciones","no-leidas"]
+						},
+						"description": "Retorna el número de notificaciones no leídas."
+					},
+					"response": []
+				},
+				{
+					"name": "Mark as Read",
+					"request": {
+						"method": "PUT",
+						"header": [{"key":"Authorization","value":"Bearer {{accessToken}}"}],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/notificaciones/1/leer",
+							"host": ["{{baseUrl}}{{apiPrefix}}"],
+							"path": ["notificaciones","1","leer"]
+						},
+						"description": "Marca una notificación como leída."
+					},
+					"response": []
+				},
+				{
+					"name": "Mark All Read",
+					"request": {
+						"method": "PUT",
+						"header": [{"key":"Authorization","value":"Bearer {{accessToken}}"}],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/notificaciones/leer-todas",
+							"host": ["{{baseUrl}}{{apiPrefix}}"],
+							"path": ["notificaciones","leer-todas"]
+						},
+						"description": "Marca todas las notificaciones del usuario como leídas."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Notification",
+					"request": {
+						"method": "DELETE",
+						"header": [{"key":"Authorization","value":"Bearer {{accessToken}}"}],
+						"url": {
+							"raw": "{{baseUrl}}{{apiPrefix}}/notificaciones/1",
+							"host": ["{{baseUrl}}{{apiPrefix}}"],
+							"path": ["notificaciones","1"]
+						},
+						"description": "Elimina una notificación."
+					},
+					"response": []
+				}
+			]
 		}
 	],
 	"event": [
@@ -1137,6 +2858,36 @@
 		{
 			"key": "productId",
 			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "clientId",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "providerId",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "quoteId",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "saleId",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "purchaseId",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "logId",
+			"value": "1",
 			"type": "string"
 		}
 	]

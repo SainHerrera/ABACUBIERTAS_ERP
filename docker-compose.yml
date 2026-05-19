@@ -1,4 +1,17 @@
 services:
+  frontend:
+    build:
+      context: ../frontend-abacubiertas-erp
+      dockerfile: Dockerfile
+    container_name: abacubiertas-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - api
+    networks:
+      - abacubiertas-net
+    restart: unless-stopped
+
   api:
     build:
       context: .

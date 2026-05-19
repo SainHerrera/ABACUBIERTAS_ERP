@@ -1,0 +1,629 @@
+Detalle por módulo del ERP – Abacubiertas S.A.
+Módulo 1: Clientes (Mini CRM)
+Objetivo del módulo
+
+Este módulo permitirá centralizar toda la información de clientes de Abacubiertas S.A. para mejorar el seguimiento comercial, la trazabilidad de cotizaciones y pedidos, y optimizar la atención al cliente. El sistema debe reemplazar el manejo manual e informal de clientes mencionado en el documento del proyecto.
+
+Entity: Cliente
+
+La entidad Cliente debe representar toda la información comercial y administrativa relacionada con un cliente de la empresa.
+
+Debe contener:
+
+id
+tipo_cliente (empresa o persona natural)
+nombre o razón social
+identificación/NIT
+nombre de contacto
+teléfono
+correo electrónico
+dirección
+ciudad
+observaciones
+estado (activo/inactivo)
+fecha_creación
+fecha_actualización
+ValueObject: EstadoCliente / RolCliente
+
+Debe manejar estados y clasificación de clientes:
+
+ACTIVO
+INACTIVO
+PROSPECTO
+FRECUENTE
+CORPORATIVO
+
+Esto permitirá posteriormente segmentación comercial y reportes.
+
+Port: ClienteRepository
+
+Debe definir las operaciones abstractas de persistencia:
+
+crear_cliente()
+obtener_cliente_por_id()
+listar_clientes()
+actualizar_cliente()
+eliminar_cliente()
+buscar_por_nombre()
+buscar_por_nit()
+filtrar_por_estado()
+Model SQLAlchemy
+
+El modelo existente debe separarse en:
+
+cliente_model.py
+
+Debe contener:
+
+tabla clients
+índices para búsqueda rápida por nombre y NIT
+relaciones con:
+cotizaciones
+órdenes de venta
+Repository Implementation: ClienteRepositoryImpl
+
+Debe implementar la conexión real con la base de datos usando SQLAlchemy.
+
+Debe incluir:
+
+manejo de sesiones
+paginación
+filtros dinámicos
+búsquedas parciales
+validaciones de duplicados
+Service: ClienteService
+
+Debe contener la lógica de negocio:
+
+CRUD completo
+validación de datos obligatorios
+validación de correo y NIT
+evitar clientes duplicados
+historial básico de actividad
+búsqueda avanzada
+filtros por estado o tipo
+integración con cotizaciones y ventas
+Schemas
+
+Debe incluir:
+
+ClienteCreate
+ClienteUpdate
+ClienteResponse
+
+Con validaciones:
+
+email válido
+longitud de campos
+campos obligatorios
+Endpoints
+
+Debe exponer:
+
+POST /clients
+GET /clients
+GET /clients/{id}
+PUT /clients/{id}
+DELETE /clients/{id}
+
+Además:
+
+GET /clients/search
+GET /clients/filter
+Tests
+
+Debe incluir:
+
+pruebas CRUD
+validaciones
+búsqueda
+filtros
+duplicados
+integración con cotizaciones
+Módulo 2: Proveedores
+Objetivo del módulo
+
+Digitalizar la gestión de proveedores para permitir trazabilidad, comparación de precios y control de abastecimiento. El documento indica que actualmente los proveedores se gestionan informalmente.
+
+Entity: Proveedor
+
+Debe contener:
+
+id
+nombre_empresa
+NIT
+contacto
+teléfono
+correo
+dirección
+ciudad
+categoría_material
+observaciones
+estado
+fecha_registro
+Port: ProveedorRepository
+
+Operaciones:
+
+crear
+obtener
+listar
+actualizar
+eliminar
+buscar
+filtrar
+Model SQLAlchemy
+
+Mover a:
+
+proveedor_model.py
+
+Relaciones:
+
+órdenes de compra
+materiales
+Repository Implementation
+
+Debe manejar:
+
+persistencia
+filtros
+búsquedas
+validaciones de duplicidad
+Service
+
+Debe incluir:
+
+CRUD
+validación de datos
+historial de compras al proveedor
+clasificación de proveedores
+comparación futura de precios
+Schemas
+ProveedorCreate
+ProveedorUpdate
+ProveedorResponse
+Endpoints
+POST /providers
+GET /providers
+GET /providers/{id}
+PUT /providers/{id}
+DELETE /providers/{id}
+Tests
+CRUD
+filtros
+validaciones
+búsquedas
+Módulo 3: Cotizaciones
+Objetivo del módulo
+
+Es el módulo crítico del ERP según el documento. Debe automatizar la creación de cotizaciones, integrarlas con inventario y permitir seguimiento completo del proceso comercial.
+
+Entity: Cotizacion
+
+Debe contener:
+
+id
+número consecutivo
+cliente_id
+fecha_emisión
+fecha_vencimiento
+estado
+subtotal
+impuestos
+descuento
+total
+observaciones
+usuario_creador
+Entity: DetalleCotizacion
+
+Debe contener:
+
+id
+cotizacion_id
+producto_id
+descripción
+cantidad
+precio_unitario
+descuento
+subtotal
+ValueObject: EstadoCotizacion
+
+Estados:
+
+BORRADOR
+ENVIADA
+APROBADA
+RECHAZADA
+VENCIDA
+Port: CotizacionRepository
+
+Operaciones:
+
+crear
+editar
+eliminar
+cambiar_estado
+obtener_historial
+listar
+obtener_por_cliente
+Model SQLAlchemy
+
+Mover a:
+
+cotizacion_model.py
+
+Debe incluir:
+
+relaciones con clientes
+relaciones con productos
+detalles anidados
+Repository Implementation
+
+Debe soportar:
+
+transacciones
+consultas complejas
+historial
+filtros por estado
+Service
+
+Debe manejar:
+
+creación automática
+cálculo automático de totales
+impuestos
+descuentos
+validación de stock
+control de vencimiento
+cambio de estados
+historial de cambios
+generación de PDF
+integración con ventas
+Schemas
+CotizacionCreate
+CotizacionUpdate
+CotizacionResponse
+DetalleCotizacionSchema
+
+Con listas anidadas de productos.
+
+Endpoints
+POST /quotes
+GET /quotes
+GET /quotes/{id}
+PUT /quotes/{id}
+DELETE /quotes/{id}
+PATCH /quotes/{id}/status
+GET /quotes/client/{client_id}
+Tests
+cálculo de totales
+cambios de estado
+validación de stock
+generación de detalles
+historial
+integración con ventas
+Módulo 4: Ventas
+Objetivo del módulo
+
+Gestionar órdenes de venta derivadas de cotizaciones aprobadas y actualizar automáticamente el inventario.
+
+Entity: OrdenVenta
+
+Debe contener:
+
+id
+número_orden
+cliente_id
+cotizacion_id
+fecha_venta
+estado
+total
+observaciones
+Port: VentaRepository
+
+Operaciones:
+
+crear
+listar
+actualizar
+cancelar
+convertir_desde_cotizacion
+Model SQLAlchemy
+
+Mover a:
+
+venta_model.py
+
+Relaciones:
+
+cliente
+cotización
+inventario
+Service
+
+Debe manejar:
+
+conversión de cotización → venta
+validación de stock
+descuento automático de inventario
+historial de ventas
+cálculo de totales
+generación de comprobantes
+Schemas
+VentaCreate
+VentaResponse
+VentaUpdate
+Endpoints
+POST /sales
+GET /sales
+GET /sales/{id}
+PUT /sales/{id}
+DELETE /sales/{id}
+POST /sales/convert-quote/{quote_id}
+Tests
+conversión de cotización
+descuento de stock
+validaciones
+cálculos
+Módulo 5: Compras
+Objetivo del módulo
+
+Controlar el abastecimiento de materiales y conectar las compras con inventario y proveedores.
+
+Entity: OrdenCompra
+
+Debe contener:
+
+id
+proveedor_id
+fecha
+estado
+total
+observaciones
+Entity: DetalleOrdenCompra
+
+Debe contener:
+
+producto_id
+cantidad
+costo_unitario
+subtotal
+Port: CompraRepository
+
+Operaciones:
+
+crear
+editar
+listar
+recibir_orden
+historial
+Model SQLAlchemy
+
+Mover a:
+
+compra_model.py
+
+Relaciones:
+
+proveedores
+inventario
+Service
+
+Debe manejar:
+
+creación de órdenes
+recepción de mercancía
+entrada automática a inventario
+actualización de stock
+historial de compras
+validación de proveedores
+Schemas
+CompraCreate
+CompraUpdate
+CompraResponse
+DetalleCompraSchema
+Endpoints
+POST /purchases
+GET /purchases
+GET /purchases/{id}
+PUT /purchases/{id}
+DELETE /purchases/{id}
+POST /purchases/{id}/receive
+Tests
+recepción de inventario
+actualización de stock
+validaciones
+historial
+Módulo 6: Reportes y Dashboard
+Objetivo del módulo
+
+Proporcionar información consolidada para la toma de decisiones gerenciales. El documento indica que la gerencia necesita información confiable y centralizada.
+
+Funcionalidades
+
+Debe incluir reportes:
+
+inventario actual
+movimientos de inventario
+ventas mensuales
+compras mensuales
+cotizaciones aprobadas/rechazadas
+productos más vendidos
+productos con bajo stock
+clientes frecuentes
+proveedores principales
+Dashboard
+
+Debe mostrar:
+
+total ventas
+total compras
+ingresos mensuales
+stock crítico
+cotizaciones pendientes
+órdenes pendientes
+Integración
+
+Debe integrarse con:
+
+exportación PDF
+exportación Excel
+gráficos estadísticos
+Endpoints
+GET /reports/inventory
+GET /reports/sales
+GET /reports/purchases
+GET /reports/low-stock
+GET /dashboard
+Tests
+generación de métricas
+agregaciones
+precisión de datos
+Módulo 7: Administrativo
+Objetivo del módulo
+
+Centralizar configuraciones generales del ERP y parámetros operativos de la empresa.
+
+Funcionalidades
+
+Debe incluir:
+
+configuración de empresa
+impuestos
+categorías de productos
+unidades de medida
+tipos de materiales
+parámetros del sistema
+configuración de backups
+Entidades
+Empresa
+Categoria
+UnidadMedida
+Impuesto
+ConfiguracionSistema
+Service
+
+Debe permitir:
+
+configuración dinámica
+mantenimiento de catálogos
+parametrización del ERP
+Endpoints
+CRUD de configuraciones
+configuración de impuestos
+configuración de categorías
+Tests
+persistencia
+validaciones
+configuraciones dinámicas
+Módulo 8: Notificaciones (Opcional)
+Objetivo del módulo
+
+Automatizar alertas operativas importantes.
+
+Funcionalidades
+
+Debe enviar alertas para:
+
+stock bajo
+cotizaciones vencidas
+compras pendientes
+pedidos retrasados
+errores críticos
+Tipos de notificación
+correo electrónico
+notificaciones internas
+alertas en dashboard
+Service
+
+Debe manejar:
+
+scheduler de tareas
+reglas automáticas
+disparadores de eventos
+Endpoints
+GET /notifications
+PATCH /notifications/{id}/read
+Tests
+generación automática
+reglas
+envío de alertas
+Módulo 9: Auditoría y Trazabilidad
+Objetivo del módulo
+
+Garantizar trazabilidad completa y control de cambios, alineado con los requerimientos de transparencia y auditoría mencionados en el documento.
+
+Tabla: auditoria_log
+
+Debe registrar:
+
+usuario
+acción
+módulo
+entidad afectada
+fecha
+valores anteriores
+valores nuevos
+IP
+tipo_operación
+Funcionalidades
+
+Debe auditar:
+
+creación
+edición
+eliminación
+cambios de estado
+accesos
+Middleware / Decoradores
+
+Debe implementarse:
+
+middleware automático
+interceptores de eventos
+logs centralizados
+Endpoints
+GET /audit
+GET /audit/{entity}
+Tests
+registro automático
+integridad de logs
+trazabilidad
+Módulo 10: Documentación y Exportación
+Objetivo del módulo
+
+Permitir generar documentos imprimibles y exportaciones para clientes y administración.
+
+Funcionalidades
+
+Debe permitir:
+
+exportar cotizaciones PDF
+exportar reportes PDF
+exportar Excel
+generar comprobantes imprimibles
+generar órdenes de compra imprimibles
+generar órdenes de venta imprimibles
+Tecnologías
+
+Según el documento:
+
+PDF: reportlab o weasyprint
+Excel: openpyxl
+Service
+
+Debe manejar:
+
+plantillas
+logos
+formatos empresariales
+numeración automática
+Endpoints
+GET /export/quote/{id}/pdf
+GET /export/report/excel
+GET /export/sale/{id}/pdf
+Tests
+generación correcta de archivos
+formatos
+descarga

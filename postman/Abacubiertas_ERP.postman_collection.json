@@ -256,6 +256,1294 @@
           }
         }
       ]
+    },
+    {
+      "name": "Clients",
+      "item": [
+        {
+          "name": "Create Client",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo_cliente\": \"empresa\",\n  \"nombre_razon_social\": \"Abacubiertas S.A.\",\n  \"nit_cc\": \"900123456-7\",\n  \"nombre_contacto\": \"Juan Pérez\",\n  \"telefono\": \"3001234567\",\n  \"email\": \"contacto@abacubiertas.com\",\n  \"direccion\": \"Calle 123 #45-67\",\n  \"ciudad\": \"Bogotá\",\n  \"observaciones\": \"Cliente frecuente\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/clients",
+              "host": ["{{base_url}}"],
+              "path": ["clients"]
+            }
+          }
+        },
+        {
+          "name": "List Clients",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/clients?skip=0&limit=50",
+              "host": ["{{base_url}}"],
+              "path": ["clients"],
+              "query": [
+                {
+                  "key": "skip",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "estado",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "tipo",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Client by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/clients/1",
+              "host": ["{{base_url}}"],
+              "path": ["clients", "1"]
+            }
+          }
+        },
+        {
+          "name": "Update Client",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"telefono\": \"3118889999\",\n  \"ciudad\": \"Medellín\",\n  \"estado\": \"frecuente\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/clients/1",
+              "host": ["{{base_url}}"],
+              "path": ["clients", "1"]
+            }
+          }
+        },
+        {
+          "name": "Delete Client",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/clients/1",
+              "host": ["{{base_url}}"],
+              "path": ["clients", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Providers",
+      "item": [
+        {
+          "name": "Create Provider",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre_empresa\": \"Distribuidora ABC S.A.S.\",\n  \"nit\": \"800123456-7\",\n  \"contacto\": \"Carlos López\",\n  \"telefono\": \"3151234567\",\n  \"email\": \"carlos@distribuidoraabc.com\",\n  \"direccion\": \"Carrera 50 #20-30\",\n  \"ciudad\": \"Bogotá\",\n  \"categoria_material\": \"materia_prima\",\n  \"condiciones_pago\": \"30 días\",\n  \"observaciones\": \"Proveedor principal\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/providers",
+              "host": ["{{base_url}}"],
+              "path": ["providers"]
+            }
+          }
+        },
+        {
+          "name": "List Providers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/providers?skip=0&limit=50",
+              "host": ["{{base_url}}"],
+              "path": ["providers"],
+              "query": [
+                {
+                  "key": "skip",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "estado",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "categoria",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Provider by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/providers/1",
+              "host": ["{{base_url}}"],
+              "path": ["providers", "1"]
+            }
+          }
+        },
+        {
+          "name": "Update Provider",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"telefono\": \"3168889999\",\n  \"ciudad\": \"Medellín\",\n  \"estado\": \"preferente\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/providers/1",
+              "host": ["{{base_url}}"],
+              "path": ["providers", "1"]
+            }
+          }
+        },
+        {
+          "name": "Delete Provider",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/providers/1",
+              "host": ["{{base_url}}"],
+              "path": ["providers", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Quotes",
+      "item": [
+        {
+          "name": "Create Quote",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_cliente\": 1,\n  \"fecha_vencimiento\": \"2026-06-18T00:00:00\",\n  \"descuento\": 10.00,\n  \"observaciones\": \"Cotización para proyecto de cubierta\",\n  \"detalles\": [\n    {\n      \"id_producto\": 1,\n      \"descripcion\": \"Teja Eternit 2.4m\",\n      \"cantidad\": 50,\n      \"precio_unitario\": 18500.00,\n      \"descuento\": 5.00\n    },\n    {\n      \"id_producto\": 2,\n      \"descripcion\": \"Clavos 2 pulgadas\",\n      \"cantidad\": 10,\n      \"precio_unitario\": 8500.00,\n      \"descuento\": 0\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/quotes",
+              "host": ["{{base_url}}"],
+              "path": ["quotes"]
+            }
+          }
+        },
+        {
+          "name": "List Quotes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/quotes?skip=0&limit=50",
+              "host": ["{{base_url}}"],
+              "path": ["quotes"],
+              "query": [
+                {
+                  "key": "skip",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                },
+                {
+                  "key": "id_cliente",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "estado",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Quote by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/quotes/1",
+              "host": ["{{base_url}}"],
+              "path": ["quotes", "1"]
+            }
+          }
+        },
+        {
+          "name": "Update Quote",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"observaciones\": \"Cotización actualizada\",\n  \"detalles\": [\n    {\n      \"id_producto\": 1,\n      \"descripcion\": \"Teja Eternit 2.4m\",\n      \"cantidad\": 60,\n      \"precio_unitario\": 18500.00,\n      \"descuento\": 0\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/quotes/1",
+              "host": ["{{base_url}}"],
+              "path": ["quotes", "1"]
+            }
+          }
+        },
+        {
+          "name": "Change Quote Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"enviada\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/quotes/1/status",
+              "host": ["{{base_url}}"],
+              "path": ["quotes", "1", "status"]
+            }
+          }
+        },
+        {
+          "name": "Get Quotes by Client",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/clients/1/quotes",
+              "host": ["{{base_url}}"],
+              "path": ["clients", "1", "quotes"]
+            }
+          }
+        },
+        {
+          "name": "Delete Quote",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/quotes/1",
+              "host": ["{{base_url}}"],
+              "path": ["quotes", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sales",
+      "item": [
+        {
+          "name": "Create Sale",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_cliente\": 1,\n  \"observaciones\": \"Venta directa\",\n  \"detalles\": [\n    {\n      \"id_producto\": 1,\n      \"descripcion\": \"Teja Eternit 2.4m\",\n      \"cantidad\": 2,\n      \"precio_unitario\": 18500.00,\n      \"descuento\": 0\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/sales",
+              "host": ["{{base_url}}"],
+              "path": ["sales"]
+            }
+          }
+        },
+        {
+          "name": "Convert Quote to Sale",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"observaciones\": \"Convertida desde cotización\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/sales/convert-quote/1",
+              "host": ["{{base_url}}"],
+              "path": ["sales", "convert-quote", "1"]
+            }
+          }
+        },
+        {
+          "name": "List Sales",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sales?skip=0&limit=50",
+              "host": ["{{base_url}}"],
+              "path": ["sales"],
+              "query": [
+                {
+                  "key": "skip",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                },
+                {
+                  "key": "id_cliente",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "estado",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Sale by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sales/1",
+              "host": ["{{base_url}}"],
+              "path": ["sales", "1"]
+            }
+          }
+        },
+        {
+          "name": "Update Sale",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"observaciones\": \"Venta actualizada\",\n  \"estado\": \"entregada\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/sales/1",
+              "host": ["{{base_url}}"],
+              "path": ["sales", "1"]
+            }
+          }
+        },
+        {
+          "name": "Cancel Sale",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sales/1",
+              "host": ["{{base_url}}"],
+              "path": ["sales", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Purchases",
+      "item": [
+        {
+          "name": "Create Purchase Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_proveedor\": 1,\n  \"observaciones\": \"Compra de materiales\",\n  \"detalles\": [\n    {\n      \"id_producto\": 1,\n      \"descripcion\": \"Cemento Gris 50kg\",\n      \"cantidad\": 20,\n      \"costo_unitario\": 22000.00,\n      \"descuento\": 0\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/purchases",
+              "host": ["{{base_url}}"],
+              "path": ["purchases"]
+            }
+          }
+        },
+        {
+          "name": "List Purchase Orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/purchases?skip=0&limit=50",
+              "host": ["{{base_url}}"],
+              "path": ["purchases"],
+              "query": [
+                {
+                  "key": "skip",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                },
+                {
+                  "key": "id_proveedor",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "estado",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Purchase Order by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/purchases/1",
+              "host": ["{{base_url}}"],
+              "path": ["purchases", "1"]
+            }
+          }
+        },
+        {
+          "name": "Update Purchase Order",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"observaciones\": \"Orden actualizada\",\n  \"estado\": \"enviada\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/purchases/1",
+              "host": ["{{base_url}}"],
+              "path": ["purchases", "1"]
+            }
+          }
+        },
+        {
+          "name": "Receive Purchase Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parcial\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/purchases/1/receive",
+              "host": ["{{base_url}}"],
+              "path": ["purchases", "1", "receive"]
+            }
+          }
+        },
+        {
+          "name": "Cancel Purchase Order",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/purchases/1",
+              "host": ["{{base_url}}"],
+              "path": ["purchases", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "Inventory Report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reports/inventory",
+              "host": ["{{base_url}}"],
+              "path": ["reports", "inventory"]
+            }
+          }
+        },
+        {
+          "name": "Low Stock Report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reports/low-stock",
+              "host": ["{{base_url}}"],
+              "path": ["reports", "low-stock"]
+            }
+          }
+        },
+        {
+          "name": "Sales Report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reports/sales?year=2026",
+              "host": ["{{base_url}}"],
+              "path": ["reports", "sales"],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Purchases Report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reports/purchases?year=2026",
+              "host": ["{{base_url}}"],
+              "path": ["reports", "purchases"],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dashboard",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Administrative",
+      "item": [
+        {
+          "name": "Get Company",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/config/company",
+              "host": ["{{base_url}}"],
+              "path": ["config", "company"]
+            }
+          }
+        },
+        {
+          "name": "Upsert Company",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Abacubiertas S.A.S.\",\n  \"nit\": \"900123456-7\",\n  \"direccion\": \"Calle 123 #45-67\",\n  \"telefono\": \"3001234567\",\n  \"email\": \"info@abacubiertas.com\",\n  \"regimen\": \"comun\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/config/company",
+              "host": ["{{base_url}}"],
+              "path": ["config", "company"]
+            }
+          }
+        },
+        {
+          "name": "List Settings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/config/settings?skip=0&limit=50",
+              "host": ["{{base_url}}"],
+              "path": ["config", "settings"],
+              "query": [
+                {
+                  "key": "skip",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                },
+                {
+                  "key": "seccion",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Setting",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"seccion\": \"impuesto\",\n  \"clave\": \"iva\",\n  \"valor\": \"19.00\",\n  \"descripcion\": \"Impuesto al Valor Agregado\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/config/settings",
+              "host": ["{{base_url}}"],
+              "path": ["config", "settings"]
+            }
+          }
+        },
+        {
+          "name": "Get Setting by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/config/settings/1",
+              "host": ["{{base_url}}"],
+              "path": ["config", "settings", "1"]
+            }
+          }
+        },
+        {
+          "name": "Update Setting",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"valor\": \"5.00\",\n  \"descripcion\": \"IVA reducido\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/config/settings/1",
+              "host": ["{{base_url}}"],
+              "path": ["config", "settings", "1"]
+            }
+          }
+        },
+        {
+          "name": "Delete Setting",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/config/settings/1",
+              "host": ["{{base_url}}"],
+              "path": ["config", "settings", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Audit",
+      "item": [
+        {
+          "name": "List Audit Logs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/audit/logs?skip=0&limit=50",
+              "host": ["{{base_url}}"],
+              "path": ["audit", "logs"],
+              "query": [
+                { "key": "skip", "value": "0" },
+                { "key": "limit", "value": "50" },
+                { "key": "entidad", "value": "", "disabled": true },
+                { "key": "accion", "value": "", "disabled": true },
+                { "key": "id_usuario", "value": "", "disabled": true },
+                { "key": "id_entidad", "value": "", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Audit Log by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/audit/logs/1",
+              "host": ["{{base_url}}"],
+              "path": ["audit", "logs", "1"]
+            }
+          }
+        },
+        {
+          "name": "Get Entity Audit Logs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/audit/logs/entity/producto/1",
+              "host": ["{{base_url}}"],
+              "path": ["audit", "logs", "entity", "producto", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Export",
+      "item": [
+        {
+          "name": "Export Productos CSV",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {
+              "raw": "{{base_url}}/export/producto/csv?limit=100",
+              "host": ["{{base_url}}"],
+              "path": ["export", "producto", "csv"],
+              "query": [
+                { "key": "limit", "value": "100" },
+                { "key": "skip", "value": "0" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Export Productos Excel",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {
+              "raw": "{{base_url}}/export/producto/excel",
+              "host": ["{{base_url}}"],
+              "path": ["export", "producto", "excel"]
+            }
+          }
+        },
+        {
+          "name": "Export Productos HTML",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {
+              "raw": "{{base_url}}/export/producto/html?limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["export", "producto", "html"],
+              "query": [
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Export Clientes CSV",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {
+              "raw": "{{base_url}}/export/cliente/csv",
+              "host": ["{{base_url}}"],
+              "path": ["export", "cliente", "csv"]
+            }
+          }
+        },
+        {
+          "name": "Export Proveedores CSV",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {
+              "raw": "{{base_url}}/export/proveedor/csv",
+              "host": ["{{base_url}}"],
+              "path": ["export", "proveedor", "csv"]
+            }
+          }
+        },
+        {
+          "name": "Export Cotizaciones CSV",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {
+              "raw": "{{base_url}}/export/cotizacion/csv",
+              "host": ["{{base_url}}"],
+              "path": ["export", "cotizacion", "csv"]
+            }
+          }
+        },
+        {
+          "name": "Export Ventas CSV",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {
+              "raw": "{{base_url}}/export/venta/csv",
+              "host": ["{{base_url}}"],
+              "path": ["export", "venta", "csv"]
+            }
+          }
+        },
+        {
+          "name": "Export Compras CSV",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {
+              "raw": "{{base_url}}/export/compra/csv",
+              "host": ["{{base_url}}"],
+              "path": ["export", "compra", "csv"]
+            }
+          }
+        },
+        {
+          "name": "Export Movimientos CSV",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {
+              "raw": "{{base_url}}/export/movimiento/csv",
+              "host": ["{{base_url}}"],
+              "path": ["export", "movimiento", "csv"]
+            }
+          }
+        },
+        {
+          "name": "Comprobante Cotización",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {
+              "raw": "{{base_url}}/export/comprobante/cotizacion/1",
+              "host": ["{{base_url}}"],
+              "path": ["export", "comprobante", "cotizacion", "1"]
+            }
+          }
+        },
+        {
+          "name": "Comprobante Venta",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {
+              "raw": "{{base_url}}/export/comprobante/venta/1",
+              "host": ["{{base_url}}"],
+              "path": ["export", "comprobante", "venta", "1"]
+            }
+          }
+        },
+        {
+          "name": "Comprobante Compra",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {
+              "raw": "{{base_url}}/export/comprobante/compra/1",
+              "host": ["{{base_url}}"],
+              "path": ["export", "comprobante", "compra", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "List Notifications",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {
+              "raw": "{{base_url}}/notificaciones?skip=0&limit=50",
+              "host": ["{{base_url}}"],
+              "path": ["notificaciones"],
+              "query": [
+                { "key": "skip", "value": "0" },
+                { "key": "limit", "value": "50" },
+                { "key": "tipo", "value": "", "disabled": true },
+                { "key": "leida", "value": "", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Count Unread",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {
+              "raw": "{{base_url}}/notificaciones/no-leidas",
+              "host": ["{{base_url}}"],
+              "path": ["notificaciones", "no-leidas"]
+            }
+          }
+        },
+        {
+          "name": "Mark as Read",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {
+              "raw": "{{base_url}}/notificaciones/1/leer",
+              "host": ["{{base_url}}"],
+              "path": ["notificaciones", "1", "leer"]
+            }
+          }
+        },
+        {
+          "name": "Mark All Read",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {
+              "raw": "{{base_url}}/notificaciones/leer-todas",
+              "host": ["{{base_url}}"],
+              "path": ["notificaciones", "leer-todas"]
+            }
+          }
+        },
+        {
+          "name": "Delete Notification",
+          "request": {
+            "method": "DELETE",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {
+              "raw": "{{base_url}}/notificaciones/1",
+              "host": ["{{base_url}}"],
+              "path": ["notificaciones", "1"]
+            }
+          }
+        }
+      ]
     }
   ]
 }

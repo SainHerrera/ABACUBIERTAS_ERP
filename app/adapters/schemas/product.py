@@ -15,6 +15,22 @@ class ProductCreate(BaseModel):
     stock_minimo: int = Field(default=0, ge=0)
     id_proveedor: Optional[int] = None
 
+    model_config = {
+        "json_schema_extra": {
+            "examples": [
+                {
+                    "nombre": "Tornillo galvanizado 1/2",
+                    "descripcion": "Tornillo hexagonal galvanizado 1/2 pulgada",
+                    "unidad_medida": "unidad",
+                    "precio_unitario": 500.00,
+                    "stock_inicial": 100,
+                    "stock_minimo": 10,
+                    "id_proveedor": 1,
+                }
+            ]
+        }
+    }
+
 
 class ProductUpdate(BaseModel):
     nombre: Optional[str] = Field(None, min_length=1, max_length=200)

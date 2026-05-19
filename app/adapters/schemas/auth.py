@@ -8,6 +8,19 @@ class UserCreate(BaseModel):
     nombre: str
     rol: UserRole = UserRole.SALES
 
+    model_config = {
+        "json_schema_extra": {
+            "examples": [
+                {
+                    "email": "admin@test.com",
+                    "password": "Admin123!",
+                    "nombre": "Admin Principal",
+                    "rol": "admin",
+                }
+            ]
+        }
+    }
+
     @field_validator("password")
     @classmethod
     def password_min_length(cls, v: str) -> str:
@@ -49,6 +62,27 @@ class LoginRequest(BaseModel):
     email: EmailStr
     password: str
 
+    model_config = {
+        "json_schema_extra": {
+            "examples": [
+                {
+                    "email": "admin@test.com",
+                    "password": "Admin123!",
+                }
+            ]
+        }
+    }
+
 
 class RefreshRequest(BaseModel):
     refresh_token: str
+
+    model_config = {
+        "json_schema_extra": {
+            "examples": [
+                {
+                    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+                }
+            ]
+        }
+    }
