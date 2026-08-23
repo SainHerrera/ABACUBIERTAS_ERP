@@ -5,7 +5,7 @@ services:
       dockerfile: Dockerfile
     container_name: abacubiertas-frontend
     ports:
-      - "80:80"
+      - "8080:80"
     depends_on:
       - api
     networks:
@@ -52,7 +52,7 @@ services:
       - MYSQL_USER=${MYSQL_USER:-abacubiertas}
       - MYSQL_PASSWORD=${MYSQL_PASSWORD:-abacubiertas}
     ports:
-      - "3306:3306"
+      - "3308:3306"
     volumes:
       - mysql-data:/var/lib/mysql
       # NOTE: ./database (legacy SQL script) is intentionally NOT mounted.

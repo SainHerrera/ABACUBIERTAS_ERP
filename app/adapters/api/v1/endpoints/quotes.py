@@ -1,4 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from io import BytesIO
+from fastapi.responses import StreamingResponse
 
 from app.adapters.dependencies import get_db, require_any_authenticated
 from app.adapters.schemas.cotizacion import (
@@ -13,6 +15,10 @@ from app.application.services.cotizacion_service import CotizacionService
 from app.core.exceptions import ConflictError, NotFoundError
 from app.domain.value_objects.estado_cotizacion import EstadoCotizacion
 from app.infrastructure.repositories.cotizacion_repository import CotizacionRepositoryImpl
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import letter
+from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph
+from reportlab.lib.styles import getSampleStyleSheet
 
 router = APIRouter()
 
@@ -172,3 +178,71 @@ async def delete_quote(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
     except ConflictError as e:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
+
+
+@router.get(
+    "/quotes/{quote_id}/pdf",
+    dependencies=[Depends(require_any_authenticated)],
+    summary="Descargar cotización en PDF",
+)
+async def download_quote_pdf(
+    quote_id: int,
+    service: CotizacionService = Depends(get_cotizacion_service),
+    current_user=Depends(require_any_authenticated),
+):
+    try:
+        cotizacion = await service.get_cotizacion(quote_id)
+        # Generar PDF con ReportLab
+        buffer = BytesIO()
+        doc = SimpleDocTemplate(buffer, pagesize=letter)
+        elements = []
+        styles = getSampleStyleSheet()
+        
+        # Título
+        elements.append(Paragraph("Cotización #" + str(cotizacion.numero_consecutivo), styles['Heading1']))
+        elements.append(Paragraph(""))  # Espacio vacío
+        
+        # Información del cliente
+        elements.append(Paragraph("Fecha de emisión: " + str(cotizacion.fecha_emision), styles['Normal']))
+        elements.append(Paragraph("Fecha de vencimiento: " + str(cotizacion.fecha_vencimiento or "N/A"), styles['Normal']))
+        elements.append(Paragraph("Cliente ID: " + str(cotizacion.id_cliente), styles['Normal']))
+        elements.append(Paragraph(""))  # Espacio vacío
+        
+        # Tabla de detalles
+        data = [["Producto", "Cantidad", "Precio Unit.", "Subtotal"]]
+        for detalle in cotizacion.detalles:
+            data.append([
+                detalle.descripcion,
+                str(detalle.cantidad),
+                str(detalle.precio_unitario),
+                str(detalle.subtotal)
+            ])
+        
+        t = Table(data, colWidths=[200, 80, 100, 100])
+        t.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+            ('GRID', (0, 0), (-1, -1), 1, colors.black),
+        ]))
+        elements.append(t)
+        
+        # Totales
+        elements.append(Paragraph(""))
+        elements.append(Paragraph("Subtotal: " + str(cotizacion.subtotal), styles['Normal']))
+        elements.append(Paragraph("Descuento: " + str(cotizacion.descuento), styles['Normal']))
+        elements.append(Paragraph("Impuestos: " + str(cotizacion.impuestos), styles['Normal']))
+        elements.append(Paragraph("Total: " + str(cotizacion.total), styles['Heading2']))
+        
+        doc.build(elements)
+        buffer.seek(0)
+        
+        return StreamingResponse(
+            iter([buffer.getvalue()]),
+            media_type="application/pdf",
+            headers={"Content-Disposition": f"attachment; filename=cotizacion_{quote_id}.pdf"}
+        )
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))

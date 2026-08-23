@@ -94,7 +94,7 @@ class VentaService:
                 cantidad=d.get("cantidad", 1),
                 precio_unitario=Decimal(str(d["precio_unitario"])),
                 descuento=Decimal(str(d.get("descuento", 0))),
-                subtotal=Decimal(str(d.get("cantidad", 1))) * Decimal(str(d["precio_unitario"])),
+                subtotal=Decimal(str(d.get("cantidad", 1))) * Decimal(str(d["precio_unitario"])) * (1 - Decimal(str(d.get("descuento", 0))) / 100),
             )
             detalles.append(detalle)
 
@@ -149,6 +149,10 @@ class VentaService:
                 subtotal=d.subtotal,
             )
             detalles.append(detalle)
+
+        # Cambiar el estado de la cotización a 'convertida'
+        cotizacion.estado = EstadoCotizacion.CONVERTIDA
+        await self.cotizacion_repo.update(cotizacion)
 
         total = cotizacion.total
 

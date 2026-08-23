@@ -9,8 +9,12 @@ from app.adapters.schemas.cliente import (
     cliente_to_response,
 )
 from app.application.services.cliente_service import ClienteService
+from app.application.services.venta_service import VentaService
 from app.core.exceptions import ConflictError, NotFoundError
 from app.domain.value_objects.cliente_estado import ClienteEstado, TipoCliente
+from app.infrastructure.repositories.cotizacion_repository import CotizacionRepositoryImpl
+from app.infrastructure.repositories.movement_repository import MovementRepositoryImpl
+from app.infrastructure.repositories.venta_repository import VentaRepositoryImpl
 from app.infrastructure.repositories.cliente_repository import ClienteRepositoryImpl
 
 router = APIRouter()
@@ -128,3 +132,68 @@ async def delete_client(
         await service.delete_cliente(client_id)
     except NotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+
+
+@router.get(
+    "/clients/{client_id}/history",
+    response_model=dict,
+    dependencies=[Depends(require_any_authenticated)],
+    summary="Historial de transacciones del cliente",
+)
+async def get_client_history(
+    client_id: int,
+    service: ClienteService = Depends(get_cliente_service),
+    current_user=Depends(require_any_authenticated),
+):
+    try:
+        # Consultar cotizaciones del cliente
+        cotizaciones_result = await service.get_cotizaciones(
+            skip=0, limit=50, id_cliente=client_id
+        )
+        cotizaciones = cotizaciones_result["items"]
+        
+        # Consultar ventas del cliente
+        venta_repo = VentaRepositoryImpl(service.db)
+        cotizacion_repo = CotizacionRepositoryImpl(service.db)
+        movement_repo = MovementRepositoryImpl(service.db)
+        venta_service = VentaService(
+            venta_repo=venta_repo,
+            product_repo=None,
+            movement_repo=movement_repo,
+            cotizacion_repo=cotizacion_repo,
+        )
+        ventas_result = await venta_service.get_ventas(
+            skip=0, limit=50, id_cliente=client_id
+        )
+        ventas = ventas_result["items"]
+        
+        # Calcular totales
+        total_comprado = sum(float(v.total) for v in ventas)
+        
+        return {
+            "client_id": client_id,
+            "cotizaciones": [
+                {
+                    "id_cotizacion": c.id_cotizacion,
+                    "numero_consecutivo": c.numero_consecutivo,
+                    "estado": c.estado,
+                    "fecha_emision": c.fecha_emision,
+                    "total": float(c.total) if c.total else 0
+                }
+                for c in cotizaciones
+            ],
+            "ventas": [
+                {
+                    "id_orden_venta": v.id_orden_venta,
+                    "numero_orden": v.numero_orden,
+                    "estado": v.estado,
+                    "fecha_venta": v.fecha_venta,
+                    "total": float(v.total) if v.total else 0
+                }
+                for v in ventas
+            ],
+            "total_transacciones": len(cotizaciones) + len(ventas),
+            "total_comprado": round(total_comprado, 2)
+        }
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
