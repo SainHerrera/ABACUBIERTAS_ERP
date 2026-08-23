@@ -50,6 +50,7 @@ class ProductResponse(BaseModel):
     stock_actual: int
     stock_minimo: int
     id_proveedor: Optional[int]
+    nombre_proveedor: Optional[str]
     activo: bool
     status: str
     low_stock: bool
@@ -65,7 +66,10 @@ class ProductListResponse(BaseModel):
     limit: int
 
 
-def product_to_response(product: Product) -> ProductResponse:
+def product_to_response(
+    product: Product,
+    provider_names: dict[int, str] | None = None,
+) -> ProductResponse:
     return ProductResponse(
         id_producto=product.id_producto,
         nombre=product.nombre,
@@ -75,6 +79,11 @@ def product_to_response(product: Product) -> ProductResponse:
         stock_actual=product.stock_actual,
         stock_minimo=product.stock_minimo,
         id_proveedor=product.id_proveedor,
+        nombre_proveedor=(
+            provider_names.get(product.id_proveedor)
+            if provider_names and product.id_proveedor is not None
+            else None
+        ),
         activo=product.activo,
         status=product.stock_status,
         low_stock=product.low_stock,

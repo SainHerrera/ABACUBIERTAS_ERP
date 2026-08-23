@@ -14,8 +14,10 @@ from app.application.services.inventory_movement_service import (
     InsufficientStockError,
     InventoryMovementService,
 )
+from app.application.services.product_service import ProductService
 from app.infrastructure.repositories.movement_repository import MovementRepositoryImpl
 from app.infrastructure.repositories.product_repository import ProductRepositoryImpl
+from app.infrastructure.repositories.user_repository import UserRepositoryImpl
 
 router = APIRouter()
 
@@ -26,17 +28,51 @@ def get_movement_service(db=Depends(get_db)) -> InventoryMovementService:
     return InventoryMovementService(product_repo, movement_repo)
 
 
-def movement_to_response(movement) -> MovementResponse:
+def get_product_service(db=Depends(get_db)) -> ProductService:
+    product_repo = ProductRepositoryImpl(db)
+    movement_repo = MovementRepositoryImpl(db)
+    return ProductService(product_repo, movement_repo)
+
+
+def get_user_repository(db=Depends(get_db)) -> UserRepositoryImpl:
+    return UserRepositoryImpl(db)
+
+
+def movement_to_response(
+    movement,
+    product_names: dict[int, str] | None = None,
+    user_names: dict[int, str] | None = None,
+) -> MovementResponse:
     return MovementResponse(
         id_movimiento=movement.id_movimiento,
         id_producto=movement.id_producto,
+        nombre_producto=(
+            product_names.get(movement.id_producto)
+            if product_names and movement.id_producto is not None
+            else None
+        ),
         tipo=movement.tipo,
         cantidad=movement.cantidad,
         referencia=movement.referencia,
         id_usuario=movement.id_usuario,
+        nombre_usuario=(
+            user_names.get(movement.id_usuario)
+            if user_names and movement.id_usuario is not None
+            else None
+        ),
         fecha=movement.fecha,
         nota=movement.nota,
     )
+
+
+async def _product_names_map(service: ProductService) -> dict[int, str]:
+    result = await service.get_products(limit=1000)
+    return {p.id_producto: p.nombre for p in result["items"] if p.id_producto}
+
+
+async def _user_names_map(user_repo: UserRepositoryImpl) -> dict[int, str]:
+    users = await user_repo.get_all(limit=1000)
+    return {u.id_usuario: u.nombre for u in users if u.id_usuario}
 
 
 @router.post(
@@ -50,6 +86,8 @@ async def register_entry(
     body: MovementEntryCreate,
     current_user=Depends(require_warehouse),
     service: InventoryMovementService = Depends(get_movement_service),
+    product_service: ProductService = Depends(get_product_service),
+    user_repo: UserRepositoryImpl = Depends(get_user_repository),
 ):
     try:
         movement = await service.register_entry(
@@ -59,7 +97,9 @@ async def register_entry(
             reference=body.reference,
             note=body.note,
         )
-        return movement_to_response(movement)
+        product_names = await _product_names_map(product_service)
+        user_names = await _user_names_map(user_repo)
+        return movement_to_response(movement, product_names, user_names)
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
@@ -75,6 +115,8 @@ async def register_output(
     body: MovementOutputCreate,
     current_user=Depends(require_warehouse),
     service: InventoryMovementService = Depends(get_movement_service),
+    product_service: ProductService = Depends(get_product_service),
+    user_repo: UserRepositoryImpl = Depends(get_user_repository),
 ):
     try:
         movement = await service.register_output(
@@ -84,7 +126,9 @@ async def register_output(
             reference=body.reference,
             note=body.note,
         )
-        return movement_to_response(movement)
+        product_names = await _product_names_map(product_service)
+        user_names = await _user_names_map(user_repo)
+        return movement_to_response(movement, product_names, user_names)
     except InsufficientStockError as e:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
     except Exception as e:
@@ -102,6 +146,8 @@ async def register_adjustment(
     body: MovementAdjustmentCreate,
     current_user=Depends(require_warehouse),
     service: InventoryMovementService = Depends(get_movement_service),
+    product_service: ProductService = Depends(get_product_service),
+    user_repo: UserRepositoryImpl = Depends(get_user_repository),
 ):
     try:
         movement = await service.register_adjustment(
@@ -111,7 +157,9 @@ async def register_adjustment(
             reference=body.reference,
             note=body.note,
         )
-        return movement_to_response(movement)
+        product_names = await _product_names_map(product_service)
+        user_names = await _user_names_map(user_repo)
+        return movement_to_response(movement, product_names, user_names)
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
@@ -129,6 +177,8 @@ async def get_movement_history(
     date_from: datetime | None = Query(None),
     date_to: datetime | None = Query(None),
     service: InventoryMovementService = Depends(get_movement_service),
+    product_service: ProductService = Depends(get_product_service),
+    user_repo: UserRepositoryImpl = Depends(get_user_repository),
 ):
     result = await service.get_movement_history(
         skip=skip,
@@ -137,8 +187,10 @@ async def get_movement_history(
         date_from=date_from,
         date_to=date_to,
     )
+    product_names = await _product_names_map(product_service)
+    user_names = await _user_names_map(user_repo)
     return MovementListResponse(
-        items=[movement_to_response(m) for m in result["items"]],
+        items=[movement_to_response(m, product_names, user_names) for m in result["items"]],
         total=result["total"],
         skip=result["skip"],
         limit=result["limit"],

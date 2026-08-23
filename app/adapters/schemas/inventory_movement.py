@@ -69,10 +69,12 @@ class MovementAdjustmentCreate(BaseModel):
 class MovementResponse(BaseModel):
     id_movimiento: int
     id_producto: int
+    nombre_producto: Optional[str]
     tipo: MovementType
     cantidad: int
     referencia: Optional[str]
     id_usuario: int
+    nombre_usuario: Optional[str]
     fecha: datetime
     nota: Optional[str]
 
